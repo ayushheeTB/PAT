@@ -1,0 +1,42 @@
+{
+    "name": "portfolio-mcp",
+    "version": "1.0.0",
+    "tools": [
+      {
+        "name": "upload_portfolio",
+        "description": "Upload a portfolio CSV file for analysis",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "file": { "type": "string", "description": "CSV file content" }
+          },
+          "required": ["file"]
+        }
+      },
+      {
+        "name": "query_portfolio",
+        "description": "Ask natural language questions about the portfolio",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "question": { "type": "string" },
+            "portfolio_id": { "type": "string" }
+          },
+          "required": ["question"]
+        }
+      },
+      {
+        "name": "analyze_portfolio",
+        "description": "Perform specific portfolio analysis",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "analysis_type": { "type": "string", "enum": ["summary", "risk", "allocation", "performance"] },
+            "portfolio_id": { "type": "string" }
+          },
+          "required": ["analysis_type"]
+        }
+      }
+    ]
+  }
+  

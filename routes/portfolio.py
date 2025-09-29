@@ -20,20 +20,40 @@ async def frontend():
             button { background: #007cba; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 4px; font-size: 14px; }
             button:hover { background: #005a8b; }
             .result { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
-            .chart-container {display: flex; gap: 40px; margin-top: 20px; justify-content: center; flex-wrap: nowrap; flex-direction: column; align-items: flex-start; }
-            .chart-canvas { flex: 1; min-width: 300px; max-width: 500px; margin-left: 250px; margin-top: 20px; }
-            .chart-wrapper { text-align: start; }
             .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 15px 0; }
             .metric-card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
             .metric-value { font-size: 24px; font-weight: bold; color: #007cba; }
             .metric-label { font-size: 12px; color: #666; margin-top: 5px; }
             .summary-box { background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #007cba; margin: 20px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-            chart-title { font-size: 16px; font-weight: bold; color: #007cba; margin-bottom: 10px; text-align: center; }
+            
+            /* Chart grid layout */
+            .chart-container {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 30px;
+                margin-top: 20px;
+                align-items: start;
+            }
+            .chart-wrapper {
+                background: #fff;
+                padding: 15px;
+                border-radius: 8px;
+                border: 1px solid #ddd;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                text-align: center;
+            }
+            .chart-wrapper canvas { margin-top: 10px; }
+            .chart-title {
+                font-size: 16px;
+                font-weight: bold;
+                color: #007cba;
+                margin-bottom: 10px;
+            }
         </style>
+
         <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     </head>
     <body>
-        <p>Upload your portfolio CSV and get AI-powered insights with visualizations!</p>
         
         <div class="upload-area">
             <h3>Upload Portfolio CSV</h3>
@@ -165,24 +185,17 @@ async def frontend():
                             <div class="chart-container">
                                 <div class="chart-wrapper">
                                     <div class="chart-title">Top Holdings</div>
-                                    <div class= "chart-canvas">
-                                        <canvas id="topHoldingsChart"></canvas>
-                                    </div>
+                                    <canvas id="topHoldingsChart"></canvas>
                                 </div>
                                 <div class="chart-wrapper">
                                     <div class="chart-title">Sector Allocation</div>
-                                    <div class= "chart-canvas">
                                     <canvas id="sectorChart"></canvas>
-                                    </div>
                                 </div>
                                 <div class="chart-wrapper">
                                     <div class="chart-title">Performance vs Index</div>
-                                    <div class= "chart-canvas">
                                     <canvas id="performanceChart"></canvas>
-                                    </div>
                                 </div>
-                            </div>
-                        `;
+                            </div> `;
                     }
 
 
@@ -231,4 +244,5 @@ async def frontend():
     </body>
     </html>
     """
+    
     return HTMLResponse(content=html_content)

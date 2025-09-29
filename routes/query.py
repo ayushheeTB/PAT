@@ -3,14 +3,18 @@ from pydantic import BaseModel
 import pandas as pd
 import logging
 from core import storage  
+import anthropic
+import json
+from dotenv import load_dotenv
+import os
 
+load_dotenv()
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 class QueryRequest(BaseModel):
     question: str
 
-# Placeholders for AI integration
 def create_portfolio_context(df_alloc, df_holdings, metrics, question):
     print(metrics)
     """
@@ -64,12 +68,96 @@ def create_portfolio_context(df_alloc, df_holdings, metrics, question):
     return {"alloc": df_alloc, "holdings": df_holdings, "metrics": metrics, "question": question}
 
 def generate_portfolio_analysis(context, metrics, question):
-    return {
-        "summary": "This is a sample portfolio analysis summary.",
-        "metrics": metrics, 
-        "pie chart data": {"labels": ["Equity", "Debt"], "values": [70, 30]}
-    }
+    """Generate analysis response with Claude API"""
+    try:
+        prompt = f"""
+            You are a financial portfolio analysis assistant. 
+            You are provided with portfolio metrics and data context.
 
+            Analyze the portfolio and return the output in JSON format only.
+            Do not include any explanations, remarks, or text outside the JSON structure.
+            Do not wrap the JSON in markdown code blocks or backticks.
+            Always include all three fields: "metrics", "summary", and "pie chart data", even if some of the data is empty or zero.
+            Summary should include a detailed analysis based on context.
+
+            Context:
+            {context}
+
+            User Question:
+            {question}
+
+            Return ONLY the JSON object in the following format (no markdown, no code blocks, no backticks):
+
+            {{
+                "metrics": {{
+                    "total_portfolio_value": <number>,
+                    "number_of_holdings": <number>,
+                    "top_holding_percentage": <number>,
+                    "diversification_score": <number>
+                }},
+                "summary": "<detailed analysis summary based on the question and context>",
+                "charts": {{
+                    "top_holdings": {{
+                        "labels": ["<holding1>", "<holding2>", "<holding3>", "<holding4>", "<holding5>"],
+                        "values": [<value1>, <value2>, <value3>, <value4>, <value5>]
+                    }},
+                    "sector_allocation": {{
+                        "labels": ["<sector1>", "<sector2>", "<sector3>"],
+                        "values": [<value1>, <value2>, <value3>]
+                    }},
+                    "performance_vs_index": {{
+                        "labels": ["<date1>", "<date2>", "<date3>"],
+                        "portfolio_values": [<value1>, <value2>, <value3>],
+                        "index_values": [<index1>, <index2>, <index3>]
+                    }}
+                }}
+            }}
+
+            If any metric is not available, set its value to 0.
+            If chart data is not applicable, return empty lists for "labels" and "values".
+            Always return valid JSON that includes all fields.
+            Provide a comprehensive summary that answers the user's question based on the portfolio data.
+            Return only the JSON object, nothing else.
+            """
+
+        client = anthropic.Anthropic(api_key=os.getenv("API_KEY"))
+
+        response = client.messages.create(
+            model="claude-sonnet-4-20250514",
+            max_tokens=2000,
+            temperature=0.3,
+            messages=[
+                {"role": "user", "content": prompt}
+            ]
+        )
+
+        # Extract the content from the response
+        content = response.content[0].text if response.content else "{}"
+        
+        # Parse the JSON response
+        try:
+            analysis_result = json.loads(content)
+            return analysis_result
+        except json.JSONDecodeError as e:
+            logger.error(f"JSON parsing error: {e}")
+            logger.error(f"Raw content: {content}")
+            # Return a fallback structure
+            fallback_analysis = {
+                "metrics": {},
+                "summary": "Unable to parse analysis response. Please try again.",
+                "charts": {
+                    "top_holdings": {"labels": [], "values": []},
+                    "sector_allocation": {"labels": [], "values": []},
+                    "performance_vs_index": {"labels": [], "portfolio_values": [], "index_values": []}
+                }
+            }
+    except Exception as e:
+        logger.error(f"Error generating portfolio analysis: {str(e)}")
+        return {
+            "metrics": {},
+            "summary": f"Error generating portfolio analysis: {str(e)}",
+            "pie chart data": {"labels": [], "values": []}
+        }
 
 @router.post("/query")
 async def query_portfolio(request: QueryRequest):

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import logging
 import uvicorn
-from routes import upload, analyze, portfolio, health
+from routes import upload, analyze, portfolio, health, query
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -27,6 +27,7 @@ app.include_router(upload.router)
 app.include_router(analyze.router) 
 app.include_router(portfolio.router)
 app.include_router(health.router)
+app.include_router(query.router)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

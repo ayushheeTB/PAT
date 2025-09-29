@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+router
+python-multipart
+pandas
+numpy
